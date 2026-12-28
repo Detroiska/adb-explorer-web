@@ -66,7 +66,7 @@ const README_TEXT = `ADB Explorer
   npm run dev
 
 Маршруты приложения:
-  /            — главная
+  /            — обзор
   /explorer    — проводник (демо)
   /devices     — устройства
   /docs        — документация
