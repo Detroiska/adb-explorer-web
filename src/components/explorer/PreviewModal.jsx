@@ -32,18 +32,18 @@ export default function PreviewModal({ preview, onClose }) {
             <span className={`preview__placeholder-icon file-icon--${entry.kind}`}>
               <Icon name={KIND_ICONS[entry.kind] || 'file'} size={34} />
             </span>
-            <h3>Предпросмотр недоступен в демо-режиме</h3>
+            <h3>Предпросмотр недоступен</h3>
             <p>
-              Файл «{entry.name}» относится к типу «{KIND_LABELS[entry.kind] || 'Файл'}». В локальной версии с
-              подключённым ADB такие файлы открываются в браузере или скачиваются на компьютер.
+              Тип файла: {KIND_LABELS[entry.kind] || 'Файл'}. В локальном режиме с ADB файл открывается в
+              браузере или скачивается.
             </p>
           </div>
         )}
       </div>
       <div className="preview__foot">
         <span className="preview__badge">
-          <Icon name="info" size={14} />
-          Демо-режим: файл не покидает браузер
+          <Icon name="info" size={13} />
+          demo · файл не покидает браузер
         </span>
         <button type="button" className="btn btn--sm btn--secondary" onClick={onClose}>
           Закрыть

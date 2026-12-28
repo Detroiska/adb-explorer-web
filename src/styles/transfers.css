@@ -1,5 +1,5 @@
 .history-card {
-  padding: clamp(16px, 2.2vw, 22px);
+  padding: 12px 14px;
 }
 
 .history-card__head {
@@ -30,10 +30,10 @@
 
 .history-item {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 84px 110px 150px;
-  gap: 10px;
+  grid-template-columns: 26px minmax(0, 1fr) 76px 92px 138px;
+  gap: 9px;
   align-items: center;
-  padding: 11px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -46,9 +46,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--muted);
 }
@@ -99,7 +99,7 @@
 
 @media (max-width: 768px) {
   .history-item {
-    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
     grid-template-areas:
       'icon main badge'
       'icon main date';

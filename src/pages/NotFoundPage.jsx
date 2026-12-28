@@ -7,18 +7,14 @@ export default function NotFoundPage() {
       <div className="container">
         <div className="notfound card">
           <span className="notfound__code">404</span>
-          <span className="notfound__icon">
-            <Icon name="folderOpen" size={30} />
-          </span>
-          <h1>Такой страницы нет</h1>
-          <p>Ссылка устарела или в адресе опечатка.</p>
+          <h1>Страница не найдена</h1>
+          <p>Такого адреса нет.</p>
           <div className="notfound__actions">
-            <Link to="/" className="btn btn--primary">
-              <Icon name="layers" size={16} />
-              В проводник
+            <Link to="/" className="btn btn--primary btn--sm">
+              <Icon name="layers" size={14} />
+              Проводник
             </Link>
-            <Link to="/docs" className="btn btn--ghost">
-              <Icon name="book" size={16} />
+            <Link to="/docs" className="btn btn--ghost btn--sm">
               Документация
             </Link>
           </div>

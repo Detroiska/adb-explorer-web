@@ -8,11 +8,11 @@ import { useToast } from '../context/ToastContext.jsx';
 import { STORAGE_KEYS } from '../lib/storage.js';
 import { ANDROID_VERSIONS, createInitialDevices } from '../data/demo.js';
 import { validateDevice } from '../lib/validators.js';
-import { formatDate, uid, cx } from '../lib/format.js';
+import { uid, cx } from '../lib/format.js';
 
 const CONNECTION_LABELS = {
-  usb: 'USB-кабель',
-  wifi: 'Wi-Fi (ADB)',
+  usb: 'USB',
+  wifi: 'Wi-Fi',
 };
 
 const EMPTY_FORM = {
@@ -77,7 +77,7 @@ export default function DevicesPage() {
       setForm(EMPTY_FORM);
       setErrors({});
       setAttempted(false);
-      toast(`Устройство «${device.model}» добавлено`, 'success');
+      toast(`Устройство ${device.model} добавлено`, 'success');
     }, 650);
   };
 
@@ -85,7 +85,7 @@ export default function DevicesPage() {
     if (!deleteTarget) return;
     setDevices((prev) => (Array.isArray(prev) ? prev.filter((item) => item.id !== deleteTarget.id) : []));
     if (lastSubmitted?.id === deleteTarget.id) setLastSubmitted(null);
-    toast(`Устройство «${deleteTarget.model}» удалено`, 'info');
+    toast(`Устройство ${deleteTarget.model} удалено`, 'info');
     setDeleteTarget(null);
   };
 
@@ -101,34 +101,28 @@ export default function DevicesPage() {
   return (
     <div className="page devices-page">
       <div className="container">
-        <header className="page-head">
-          <div className="page-head__main">
-            <h1>Устройства</h1>
-            <p className="page-head__lead">Устройства, доступные в проводнике. Добавленные вручную сохраняются в браузере.</p>
-          </div>
-          <div className="page-head__aside">
-            <Link to="/" className="btn btn--secondary">
-              <Icon name="layers" size={17} />
-              Открыть проводник
+        <div className="view-head">
+          <h1>Устройства</h1>
+          <div className="view-head__aside">
+            <Link to="/" className="btn btn--sm btn--secondary">
+              <Icon name="layers" size={15} />
+              Проводник
             </Link>
           </div>
-        </header>
+        </div>
 
         <div className="devices-layout">
-          <section className="devices-list" aria-labelledby="devices-list-title">
-            <div className="section-inline-head">
-              <div>
-                <h2 id="devices-list-title">Мои устройства</h2>
-                <p className="section-inline-head__sub">
-                  {devices.length
-                    ? `Всего: ${devices.length} · демо: ${demoCount} · вручную: ${customCount}`
-                    : 'Список пуст'}
-                </p>
-              </div>
+          <section aria-label="Список устройств">
+            <div className="list-head">
+              <span className="list-head__count">
+                {devices.length
+                  ? `${devices.length} в списке · ${demoCount} demo · ${customCount} добавлено`
+                  : 'список пуст'}
+              </span>
               {devices.length > 0 && (
-                <button type="button" className="btn btn--sm btn--ghost" onClick={restoreDemoDevices}>
-                  <Icon name="reset" size={14} />
-                  Вернуть демо-набор
+                <button type="button" className="btn btn--xs btn--ghost" onClick={restoreDemoDevices}>
+                  <Icon name="reset" size={13} />
+                  Вернуть demo
                 </button>
               )}
             </div>
@@ -136,12 +130,12 @@ export default function DevicesPage() {
             {devices.length === 0 ? (
               <div className="empty-state card">
                 <span className="empty-state__icon">
-                  <Icon name="smartphone" size={28} />
+                  <Icon name="smartphone" size={22} />
                 </span>
                 <h3>Устройств нет</h3>
-                <p>Добавьте устройство через форму или верните демо-набор.</p>
-                <button type="button" className="btn btn--primary" onClick={restoreDemoDevices}>
-                  <Icon name="reset" size={16} />
+                <p>Добавьте устройство или верните демо-набор.</p>
+                <button type="button" className="btn btn--primary btn--sm" onClick={restoreDemoDevices}>
+                  <Icon name="reset" size={14} />
                   Вернуть демо-устройства
                 </button>
               </div>
@@ -149,57 +143,52 @@ export default function DevicesPage() {
               <div className="device-cards">
                 {devices.map((device) => (
                   <article className="device-card card" key={device.id}>
-                    <div className="device-card__top">
+                    <div className="device-card__row">
                       <span className="device-card__icon">
-                        <Icon name="smartphone" size={22} />
+                        <Icon name="smartphone" size={17} />
                       </span>
-                      <div className="device-card__titles">
-                        <h3>{device.model}</h3>
-                        <p className="device-card__serial">S/N {device.serial}</p>
+                      <div className="device-card__main">
+                        <div className="device-card__title-line">
+                          <strong>{device.model}</strong>
+                          <span className={cx('badge', device.demo ? 'badge--accent' : 'badge--neutral')}>
+                            {device.demo ? 'demo' : 'manual'}
+                          </span>
+                        </div>
+                        <span className="device-card__serial">{device.serial}</span>
                       </div>
-                      <span className={cx('badge', device.demo ? 'badge--accent' : 'badge--neutral')}>
-                        {device.demo ? 'Демо' : 'Вручную'}
-                      </span>
-                    </div>
-
-                    <dl className="device-meta">
-                      <div>
-                        <dt>Android</dt>
-                        <dd>{device.android || '—'}</dd>
-                      </div>
-                      <div>
-                        <dt>Память</dt>
-                        <dd>{device.storage ? `${device.storage} ГБ` : '—'}</dd>
-                      </div>
-                      <div>
-                        <dt>Подключение</dt>
-                        <dd>
-                          <Icon name={device.connection === 'wifi' ? 'wifi' : 'usb'} size={14} />
-                          {CONNECTION_LABELS[device.connection] || '—'}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    <div className="device-card__foot">
-                      <span className="device-status is-online">
-                        <span className="status-dot" />
-                        Доступно в проводнике
-                      </span>
                       <div className="device-card__actions">
-                        <Link to="/" className="btn btn--sm btn--secondary">
+                        <Link
+                          to="/"
+                          className="icon-btn"
+                          title="Открыть в проводнике"
+                          aria-label={`Открыть устройство ${device.model} в проводнике`}
+                        >
                           <Icon name="folderOpen" size={15} />
-                          Открыть
                         </Link>
                         <button
                           type="button"
                           className="icon-btn icon-btn--danger"
                           onClick={() => setDeleteTarget(device)}
-                          aria-label={`Удалить устройство «${device.model}»`}
-                          title="Удалить устройство"
+                          aria-label={`Удалить устройство ${device.model}`}
+                          title="Удалить"
                         >
-                          <Icon name="trash" size={16} />
+                          <Icon name="trash" size={15} />
                         </button>
                       </div>
+                    </div>
+                    <div className="device-card__meta">
+                      <span>
+                        <Icon name="smartphone" size={13} />
+                        Android {device.android}
+                      </span>
+                      <span>
+                        <Icon name="database" size={13} />
+                        {device.storage} ГБ
+                      </span>
+                      <span>
+                        <Icon name={device.connection === 'wifi' ? 'wifi' : 'usb'} size={13} />
+                        {CONNECTION_LABELS[device.connection] || '—'}
+                      </span>
                     </div>
                   </article>
                 ))}
@@ -211,22 +200,19 @@ export default function DevicesPage() {
             <section className="card form-card" aria-labelledby="add-device-title">
               <div className="form-card__head">
                 <span className="form-card__icon">
-                  <Icon name="plus" size={20} />
+                  <Icon name="plus" size={17} />
                 </span>
-                <div>
-                  <h2 id="add-device-title">Добавить устройство</h2>
-                  <p>Отправка имитируется, данные сохраняются в localStorage.</p>
-                </div>
+                <h2 id="add-device-title">Добавить устройство</h2>
               </div>
 
               <form id="device-form" className="form" onSubmit={handleSubmit} noValidate>
-                <Field label="Модель устройства" htmlFor="dev-model" error={errors.model} required>
+                <Field label="Модель" htmlFor="dev-model" error={errors.model} required>
                   <input
                     id="dev-model"
                     name="model"
                     type="text"
                     className="input"
-                    placeholder="Например, Samsung Galaxy A55"
+                    placeholder="Pixel 8 Pro"
                     value={form.model}
                     onChange={(event) => updateField('model', event.target.value)}
                     aria-invalid={Boolean(errors.model)}
@@ -238,23 +224,17 @@ export default function DevicesPage() {
                   />
                 </Field>
 
-                <Field
-                  label="Серийный номер"
-                  htmlFor="dev-serial"
-                  error={errors.serial}
-                  hint="Латинские буквы, цифры, «.», «-», «_» — от 4 до 32 символов"
-                  required
-                >
+                <Field label="Серийный номер" htmlFor="dev-serial" error={errors.serial} required>
                   <input
                     id="dev-serial"
                     name="serial"
                     type="text"
                     className="input"
-                    placeholder="R58M12ABCDE"
+                    placeholder="38211FDH3004AB"
                     value={form.serial}
                     onChange={(event) => updateField('serial', event.target.value)}
                     aria-invalid={Boolean(errors.serial)}
-                    aria-describedby={errors.serial ? 'dev-serial-error' : 'dev-serial-hint'}
+                    aria-describedby={errors.serial ? 'dev-serial-error' : undefined}
                     required
                     pattern="[A-Za-z0-9._\-]{4,32}"
                     maxLength={32}
@@ -264,7 +244,7 @@ export default function DevicesPage() {
                 </Field>
 
                 <div className="form-grid">
-                  <Field label="Версия Android" htmlFor="dev-android" error={errors.android} required>
+                  <Field label="Android" htmlFor="dev-android" error={errors.android} required>
                     <select
                       id="dev-android"
                       name="android"
@@ -275,22 +255,16 @@ export default function DevicesPage() {
                       aria-describedby={errors.android ? 'dev-android-error' : undefined}
                       required
                     >
-                      <option value="">Выберите версию</option>
+                      <option value="">—</option>
                       {ANDROID_VERSIONS.map((version) => (
                         <option key={version} value={version}>
-                          Android {version}
+                          {version}
                         </option>
                       ))}
                     </select>
                   </Field>
 
-                  <Field
-                    label="Объём памяти, ГБ"
-                    htmlFor="dev-storage"
-                    error={errors.storage}
-                    hint="8–2048 ГБ, целое число"
-                    required
-                  >
+                  <Field label="Память, ГБ" htmlFor="dev-storage" error={errors.storage} required>
                     <input
                       id="dev-storage"
                       name="storage"
@@ -300,7 +274,7 @@ export default function DevicesPage() {
                       value={form.storage}
                       onChange={(event) => updateField('storage', event.target.value)}
                       aria-invalid={Boolean(errors.storage)}
-                      aria-describedby={errors.storage ? 'dev-storage-error' : 'dev-storage-hint'}
+                      aria-describedby={errors.storage ? 'dev-storage-error' : undefined}
                       required
                       min={8}
                       max={2048}
@@ -312,12 +286,12 @@ export default function DevicesPage() {
 
                 <fieldset className={cx('fieldset', errors.connection && 'fieldset--error')}>
                   <legend className="field__label">
-                    Тип подключения <span className="field__req" aria-hidden="true">*</span>
+                    Подключение <span className="field__req" aria-hidden="true">*</span>
                   </legend>
                   <div className="radio-row">
                     {[
-                      { value: 'usb', label: 'USB-кабель', icon: 'usb' },
-                      { value: 'wifi', label: 'Wi-Fi (ADB)', icon: 'wifi' },
+                      { value: 'usb', label: 'USB', icon: 'usb' },
+                      { value: 'wifi', label: 'Wi-Fi', icon: 'wifi' },
                     ].map((option) => (
                       <label
                         key={option.value}
@@ -331,14 +305,14 @@ export default function DevicesPage() {
                           onChange={() => updateField('connection', option.value)}
                           aria-invalid={Boolean(errors.connection)}
                         />
-                        <Icon name={option.icon} size={18} />
+                        <Icon name={option.icon} size={15} />
                         <span>{option.label}</span>
                       </label>
                     ))}
                   </div>
                   {errors.connection && (
                     <p className="field__error" id="connection-error" role="alert">
-                      <Icon name="alert" size={14} />
+                      <Icon name="alert" size={13} />
                       <span>{errors.connection}</span>
                     </p>
                   )}
@@ -354,16 +328,15 @@ export default function DevicesPage() {
                     aria-describedby={errors.usbDebugging ? 'usb-debug-error' : undefined}
                   />
                   <span className="checkbox-card__box" aria-hidden="true">
-                    <Icon name="check" size={13} />
+                    <Icon name="check" size={11} />
                   </span>
                   <span className="checkbox-card__text">
                     <strong>Отладка по USB включена</strong>
-                    <small>Настройки → Для разработчиков → Отладка по USB</small>
                   </span>
                 </label>
                 {errors.usbDebugging && (
                   <p className="field__error" id="usb-debug-error" role="alert">
-                    <Icon name="alert" size={14} />
+                    <Icon name="alert" size={13} />
                     <span>{errors.usbDebugging}</span>
                   </p>
                 )}
@@ -372,12 +345,12 @@ export default function DevicesPage() {
                   {sending ? (
                     <>
                       <span className="spinner" aria-hidden="true" />
-                      Сохраняем…
+                      Сохранение…
                     </>
                   ) : (
                     <>
-                      <Icon name="plus" size={17} />
-                      Добавить устройство
+                      <Icon name="plus" size={15} />
+                      Добавить
                     </>
                   )}
                 </button>
@@ -387,11 +360,11 @@ export default function DevicesPage() {
                 <div className="form-result" role="status">
                   <div className="form-result__head">
                     <span className="form-result__icon">
-                      <Icon name="check" size={16} />
+                      <Icon name="check" size={13} />
                     </span>
                     <div>
-                      <h3>Данные отправлены (имитация)</h3>
-                      <p>Устройство сохранено в localStorage.</p>
+                      <h3>Отправлено (имитация)</h3>
+                      <p>Данные сохранены в localStorage.</p>
                     </div>
                     <button
                       type="button"
@@ -399,7 +372,7 @@ export default function DevicesPage() {
                       onClick={() => setLastSubmitted(null)}
                       aria-label="Скрыть результат"
                     >
-                      <Icon name="close" size={15} />
+                      <Icon name="close" size={13} />
                     </button>
                   </div>
                   <dl className="result-grid">
@@ -424,12 +397,8 @@ export default function DevicesPage() {
                       <dd>{CONNECTION_LABELS[lastSubmitted.connection]}</dd>
                     </div>
                     <div>
-                      <dt>Отладка по USB</dt>
-                      <dd>{lastSubmitted.usbDebugging ? 'Включена' : 'Выключена'}</dd>
-                    </div>
-                    <div>
-                      <dt>Создано</dt>
-                      <dd>{formatDate(lastSubmitted.createdAt)}</dd>
+                      <dt>Отладка USB</dt>
+                      <dd>{lastSubmitted.usbDebugging ? 'да' : 'нет'}</dd>
                     </div>
                   </dl>
                 </div>
@@ -442,7 +411,7 @@ export default function DevicesPage() {
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Удалить устройство?"
-        text={deleteTarget ? `Устройство «${deleteTarget.model}» (${deleteTarget.serial}) будет удалено из списка.` : ''}
+        text={deleteTarget ? `${deleteTarget.model} · ${deleteTarget.serial}` : ''}
         confirmLabel="Удалить"
         danger
         onConfirm={handleDelete}

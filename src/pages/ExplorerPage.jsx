@@ -21,7 +21,7 @@ import {
   isValidFs,
   ensureRoot,
 } from '../lib/fs.js';
-import { uid, cx, countLabel } from '../lib/format.js';
+import { uid, cx } from '../lib/format.js';
 
 const DEFAULT_SORTS = {
   local: { key: 'name', dir: 1 },
@@ -475,38 +475,17 @@ export default function ExplorerPage() {
     toast('Демо-данные восстановлены', 'success');
   };
 
-  const phoneEmptyMessage = !deviceId
-    ? 'Устройство не выбрано. Добавьте его в разделе «Устройства».'
-    : 'Папка пуста';
+  const phoneEmptyMessage = !deviceId ? 'Устройство не выбрано' : 'Папка пуста';
 
   return (
     <div className="page explorer-page">
       <div className="container">
-        <header className="page-head">
-          <div className="page-head__main">
-            <h1>Проводник</h1>
-            <p className="page-head__lead">Копируйте файлы между компьютером и телефоном.</p>
-          </div>
-          <div className="page-head__aside">
-            <span className="badge badge--accent">
-              <span className="status-dot status-dot--pulse" />
-              Демо-режим
-            </span>
-          </div>
-        </header>
-
-        <div className="notice notice--slim">
-          <Icon name="info" size={16} />
-          <p>
-            Демо-режим: операции имитируются, данные хранятся в <code>localStorage</code>.{' '}
-            <Link to="/docs">Подробнее</Link>
-          </p>
-        </div>
+        <h1 className="sr-only">Проводник</h1>
 
         <div className="explorer-bar card">
           <div className="explorer-bar__device">
             <span className="device-avatar">
-              <Icon name="smartphone" size={21} />
+              <Icon name="smartphone" size={17} />
             </span>
             <div className="explorer-bar__field">
               <label htmlFor="explorer-device" className="explorer-bar__label">
@@ -527,9 +506,12 @@ export default function ExplorerPage() {
                 ))}
               </select>
             </div>
-            <span className={cx('device-status', deviceId ? 'is-online' : 'is-offline')}>
+            <span
+              className={cx('device-status', deviceId ? 'is-online' : 'is-offline')}
+              title={deviceId ? 'Демо-режим: данные в localStorage' : 'Устройство не выбрано'}
+            >
               <span className="status-dot" />
-              {deviceId ? 'Демо-подключение' : 'Не подключено'}
+              {deviceId ? 'demo' : 'offline'}
             </span>
           </div>
           <div className="explorer-bar__actions">
@@ -538,24 +520,20 @@ export default function ExplorerPage() {
               className="btn btn--sm btn--secondary"
               onClick={() => setFolderModalOpen(true)}
             >
-              <Icon name="folderPlus" size={16} />
+              <Icon name="folderPlus" size={15} />
               Новая папка
             </button>
             <button type="button" className="btn btn--sm btn--ghost" onClick={() => setResetConfirm(true)}>
-              <Icon name="reset" size={15} />
+              <Icon name="reset" size={14} />
               Сбросить демо
             </button>
           </div>
         </div>
 
         {!deviceId && (
-          <div className="notice notice--warn">
-            <Icon name="alert" size={18} />
-            <p>
-              Нет устройств. <Link to="/devices">Добавьте устройство</Link> или восстановите демо-набор в{' '}
-              <Link to="/settings">настройках</Link>.
-            </p>
-          </div>
+          <p className="warn-line">
+            Нет устройств. <Link to="/devices">Добавить</Link> · <Link to="/settings">сбросить данные</Link>
+          </p>
         )}
 
         <div className="explorer-grid">
@@ -567,7 +545,7 @@ export default function ExplorerPage() {
             <FilePane
               side="local"
               title="Компьютер"
-              subtitle="Локальные файлы · демо"
+              subtitle="Локальные файлы · demo"
               icon="monitor"
               entries={localEntries}
               crumbs={buildCrumbs('local')}
@@ -602,7 +580,7 @@ export default function ExplorerPage() {
             <FilePane
               side="phone"
               title={phoneTitle}
-              subtitle={device ? `Android ${device.android} · ${device.connection === 'wifi' ? 'Wi-Fi' : 'USB'} · демо` : 'Устройство не выбрано'}
+              subtitle={device ? `Android ${device.android} · ${device.connection === 'wifi' ? 'Wi-Fi' : 'USB'} · demo` : 'не выбрано'}
               icon="smartphone"
               entries={phoneEntries}
               crumbs={buildCrumbs('phone')}
@@ -630,26 +608,7 @@ export default function ExplorerPage() {
           </div>
         </div>
 
-        <div className="explorer-summary" aria-live="polite">
-          <span>
-            <Icon name="monitor" size={15} /> Компьютер: {localEntries.length ? countLabel(localEntries.length, ['элемент', 'элемента', 'элементов']) : 'пусто'}
-          </span>
-          <span>
-            <Icon name="smartphone" size={15} /> {phoneTitle}: {phoneEntries.length ? countLabel(phoneEntries.length, ['элемент', 'элемента', 'элементов']) : 'пусто'}
-          </span>
-          {transfers.some((item) => item.status === 'running') && (
-            <span className="explorer-summary__active">
-              <Icon name="zap" size={15} /> Активных передач: {transfers.filter((item) => item.status === 'running').length}
-            </span>
-          )}
-        </div>
-
         <TransferPanel transfers={transfers} onCancel={cancelTransfer} onClearFinished={clearFinished} />
-
-        <p className="explorer-hint">
-          Двойной клик — открыть папку или предпросмотр · Ctrl / Cmd + клик — выбрать несколько ·
-          перетаскивание — копировать между панелями
-        </p>
       </div>
 
       <input

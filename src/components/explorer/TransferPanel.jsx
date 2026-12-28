@@ -19,8 +19,8 @@ export default function TransferPanel({ transfers, onCancel, onClearFinished }) 
             <h2 className="transfers__title">Передачи</h2>
             <p className="transfers__summary" aria-live="polite">
               {running.length > 0
-                ? `Выполняется: ${running.length} · завершено: ${finished}`
-                : `Завершено: ${finished}`}
+                ? `выполняется: ${running.length} · завершено: ${finished}`
+                : `завершено: ${finished}`}
             </p>
           </div>
         </div>
@@ -30,8 +30,8 @@ export default function TransferPanel({ transfers, onCancel, onClearFinished }) 
           onClick={onClearFinished}
           disabled={finished === 0}
         >
-          <Icon name="trash" size={14} />
-          Очистить завершённые
+          <Icon name="trash" size={13} />
+          Очистить
         </button>
       </header>
 

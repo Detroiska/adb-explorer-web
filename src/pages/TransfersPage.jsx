@@ -27,42 +27,39 @@ export default function TransfersPage() {
   return (
     <div className="page transfers-page">
       <div className="container">
-        <header className="page-head">
-          <div className="page-head__main">
-            <h1>Передачи</h1>
-            <p className="page-head__lead">История копирования и загрузки файлов в демо-режиме.</p>
-          </div>
-          <div className="page-head__aside">
-            <Link to="/" className="btn btn--primary">
-              <Icon name="layers" size={17} />
-              Открыть проводник
+        <div className="view-head">
+          <h1>Передачи</h1>
+          <div className="view-head__aside">
+            <Link to="/" className="btn btn--sm btn--secondary">
+              <Icon name="layers" size={15} />
+              Проводник
             </Link>
           </div>
-        </header>
+        </div>
 
         {history.length === 0 ? (
           <div className="card empty-state">
             <span className="empty-state__icon">
-              <Icon name="zap" size={28} />
+              <Icon name="zap" size={22} />
             </span>
-            <h3>История передач пуста</h3>
-            <p>Скопируйте файл между панелями в проводнике — операция появится здесь.</p>
-            <Link to="/" className="btn btn--secondary">
-              Перейти в проводник
+            <h3>Передач нет</h3>
+            <p>Скопируйте или загрузите файл в проводнике — операция появится здесь.</p>
+            <Link to="/" className="btn btn--secondary btn--sm">
+              Открыть проводник
             </Link>
           </div>
         ) : (
           <section className="card history-card" aria-labelledby="history-title">
             <div className="history-card__head">
               <div>
-                <h2 id="history-title">Журнал операций</h2>
+                <h2 id="history-title">Журнал</h2>
                 <p className="history-card__summary">
-                  Всего: {history.length} · завершено: {doneCount} · отменено: {canceledCount}
+                  всего: {history.length} · завершено: {doneCount} · отменено: {canceledCount}
                 </p>
               </div>
               <button type="button" className="btn btn--sm btn--ghost" onClick={() => setConfirmOpen(true)}>
-                <Icon name="trash" size={15} />
-                Очистить историю
+                <Icon name="trash" size={14} />
+                Очистить
               </button>
             </div>
 

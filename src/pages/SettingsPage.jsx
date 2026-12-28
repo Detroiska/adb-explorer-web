@@ -11,7 +11,7 @@ import { formatSize } from '../lib/format.js';
 const THEME_OPTIONS = [
   { value: 'dark', label: 'Тёмная' },
   { value: 'light', label: 'Светлая' },
-  { value: 'system', label: 'Как в системе' },
+  { value: 'system', label: 'Системная' },
 ];
 
 const CONFIRM_CONTENT = {
@@ -22,29 +22,29 @@ const CONFIRM_CONTENT = {
     success: 'Демо-проводник сброшен',
   },
   devices: {
-    title: 'Сбросить список устройств?',
+    title: 'Сбросить устройства?',
     text: 'Список вернётся к двум демо-устройствам.',
     confirmLabel: 'Сбросить',
     success: 'Список устройств сброшен',
   },
   transfers: {
-    title: 'Очистить историю передач?',
-    text: 'Записи о завершённых и отменённых операциях будут удалены.',
+    title: 'Очистить историю?',
+    text: 'Записи о завершённых и отменённых передачах будут удалены.',
     confirmLabel: 'Очистить',
     success: 'История передач очищена',
   },
   all: {
-    title: 'Удалить все данные приложения?',
-    text: 'Файлы, устройства, история передач и настройки будут сброшены к значениям по умолчанию.',
-    confirmLabel: 'Удалить все данные',
-    success: 'Все данные приложения сброшены',
+    title: 'Удалить все данные?',
+    text: 'Файлы, устройства, история передач и настройки будут сброшены.',
+    confirmLabel: 'Удалить',
+    success: 'Все данные сброшены',
   },
 };
 
 const STORAGE_ROWS = [
-  { key: STORAGE_KEYS.fs, label: 'Файлы проводника', action: 'fs', button: 'Сбросить' },
+  { key: STORAGE_KEYS.fs, label: 'Проводник', action: 'fs', button: 'Сбросить' },
   { key: STORAGE_KEYS.devices, label: 'Устройства', action: 'devices', button: 'Сбросить' },
-  { key: STORAGE_KEYS.transfers, label: 'История передач', action: 'transfers', button: 'Очистить' },
+  { key: STORAGE_KEYS.transfers, label: 'Передачи', action: 'transfers', button: 'Очистить' },
   { key: STORAGE_KEYS.settings, label: 'Настройки', action: null, button: '' },
 ];
 
@@ -138,27 +138,18 @@ export default function SettingsPage() {
   return (
     <div className="page settings-page">
       <div className="container">
-        <header className="page-head">
-          <div className="page-head__main">
-            <h1>Настройки</h1>
-            <p className="page-head__lead">Тема, скрытые файлы и данные в браузере.</p>
-          </div>
-        </header>
+        <div className="view-head">
+          <h1>Настройки</h1>
+        </div>
 
         <div className="settings-layout">
           <section className="card form-card" aria-labelledby="settings-title">
-            <div className="form-card__head">
-              <span className="form-card__icon">
-                <Icon name="settings" size={20} />
-              </span>
-              <div>
-                <h2 id="settings-title">Интерфейс</h2>
-                <p>Применяется после сохранения.</p>
-              </div>
-            </div>
+            <h2 id="settings-title" className="card-title">
+              Интерфейс
+            </h2>
 
             <form id="settings-form" className="form" onSubmit={handleSubmit} noValidate>
-              <Field label="Тема оформления" htmlFor="set-theme" error={errors.theme} required>
+              <Field label="Тема" htmlFor="set-theme" error={errors.theme} required>
                 <select
                   id="set-theme"
                   name="theme"
@@ -181,7 +172,6 @@ export default function SettingsPage() {
                 <label className="switch-row">
                   <span className="switch-row__text">
                     <strong>Показывать скрытые файлы</strong>
-                    <small>Элементы, имя которых начинается с точки</small>
                   </span>
                   <input
                     type="checkbox"
@@ -194,16 +184,15 @@ export default function SettingsPage() {
 
               <div className="form-actions">
                 <button type="submit" className="btn btn--primary">
-                  <Icon name="check" size={17} />
+                  <Icon name="check" size={15} />
                   Сохранить
                 </button>
                 <button type="button" className="btn btn--ghost" onClick={handleResetSettings}>
-                  <Icon name="reset" size={16} />
                   Сбросить
                 </button>
                 {savedAt && (
                   <span className="form-saved" role="status">
-                    <Icon name="check" size={15} />
+                    <Icon name="check" size={14} />
                     Сохранено в {savedTime}
                   </span>
                 )}
@@ -212,17 +201,12 @@ export default function SettingsPage() {
           </section>
 
           <section className="card storage-card" aria-labelledby="storage-title">
-            <div className="form-card__head">
-              <span className="form-card__icon form-card__icon--violet">
-                <Icon name="database" size={20} />
-              </span>
-              <div>
-                <h2 id="storage-title">Данные в браузере</h2>
-                <p key={storageVersion}>
-                  Занято: {formatSize(usage)} · localStorage
-                </p>
-              </div>
-            </div>
+            <h2 id="storage-title" className="card-title">
+              Данные
+            </h2>
+            <p className="card-subtitle" key={storageVersion}>
+              localStorage · {formatSize(usage)}
+            </p>
 
             <ul className="storage-list">
               {STORAGE_ROWS.map((row) => (
@@ -249,11 +233,11 @@ export default function SettingsPage() {
 
             <button
               type="button"
-              className="btn btn--danger-ghost btn--block"
+              className="btn btn--danger-ghost btn--sm btn--block"
               onClick={() => setConfirmAction('all')}
             >
-              <Icon name="trash" size={16} />
-              Удалить все данные приложения
+              <Icon name="trash" size={14} />
+              Удалить все данные
             </button>
           </section>
         </div>

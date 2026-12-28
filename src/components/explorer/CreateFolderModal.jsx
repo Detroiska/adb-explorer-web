@@ -33,7 +33,6 @@ export default function CreateFolderModal({ open, onClose, defaultSide, sides, o
       open={open}
       onClose={onClose}
       title="Новая папка"
-      subtitle="Папка появится в текущем каталоге выбранной панели"
       size="sm"
       footer={
         <>
@@ -41,8 +40,8 @@ export default function CreateFolderModal({ open, onClose, defaultSide, sides, o
             Отмена
           </button>
           <button type="submit" form="create-folder-form" className="btn btn--primary">
-            <Icon name="folderPlus" size={16} />
-            Создать папку
+            <Icon name="folderPlus" size={15} />
+            Создать
           </button>
         </>
       }
@@ -54,7 +53,7 @@ export default function CreateFolderModal({ open, onClose, defaultSide, sides, o
             name="folder-name"
             type="text"
             className="input"
-            placeholder="Например, Отчёт_2026"
+            placeholder="Photos"
             value={name}
             onChange={(event) => {
               setName(event.target.value);
@@ -68,7 +67,7 @@ export default function CreateFolderModal({ open, onClose, defaultSide, sides, o
           />
         </Field>
 
-        <Field label="Где создать" htmlFor="folder-side" hint="Будет использован текущий открытый путь в панели">
+        <Field label="Панель" htmlFor="folder-side">
           <select
             id="folder-side"
             name="folder-side"

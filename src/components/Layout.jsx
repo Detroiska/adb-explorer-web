@@ -74,7 +74,7 @@ export default function Layout() {
       <header className="site-header">
         <div className="container site-header__inner">
           <Link to="/" className="brand" aria-label="ADB Explorer — в проводник">
-            <Logo size={36} className="brand__logo" />
+            <Logo size={28} className="brand__logo" />
             <span className="brand__name">ADB Explorer</span>
           </Link>
 
@@ -153,10 +153,10 @@ export default function Layout() {
       <footer className="site-footer">
         <div className="container site-footer__inner">
           <Link to="/" className="site-footer__brand">
-            <Logo size={22} />
+            <Logo size={18} />
             <span>ADB Explorer</span>
           </Link>
-          <span className="site-footer__note">Учебный проект · Веб-технологии в бизнесе · 2026</span>
+          <span className="site-footer__note">Учебный проект · 2026</span>
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="site-footer__link">
             GitHub
             <Icon name="external" size={13} />

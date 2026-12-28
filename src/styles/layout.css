@@ -17,14 +17,14 @@
   z-index: 60;
   border-bottom: 1px solid var(--border);
   background: var(--header-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .site-header__inner {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   height: var(--header-h);
 }
 
@@ -32,7 +32,7 @@
   display: inline-flex;
   align-items: center;
   flex: none;
-  gap: 10px;
+  gap: 9px;
   color: var(--text);
   text-decoration: none;
 }
@@ -41,58 +41,34 @@
   text-decoration: none;
 }
 
-.brand__logo {
-  filter: drop-shadow(0 4px 12px rgba(91, 140, 255, 0.3));
-  transition: transform 0.3s var(--ease);
-}
-
-.brand:hover .brand__logo {
-  transform: rotate(-6deg) scale(1.05);
-}
-
 .brand__name {
   color: var(--text);
-  font-size: 1.02rem;
-  font-weight: 800;
+  font-size: 0.95rem;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .nav--desktop {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   margin-left: auto;
 }
 
 .nav__link {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 13px;
-  border-radius: 9px;
-  color: var(--text-soft);
-  font-size: 0.88rem;
-  font-weight: 600;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 0.83rem;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    color 0.2s,
-    background-color 0.2s;
-}
-
-.nav__link::after {
-  content: '';
-  position: absolute;
-  right: 13px;
-  bottom: 3px;
-  left: 13px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gradient);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s var(--ease);
+    color var(--tr-fast),
+    background-color var(--tr-fast);
 }
 
 .nav__link:hover {
@@ -103,23 +79,32 @@
 
 .nav__link.is-active {
   color: var(--text);
-}
-
-.nav__link.is-active::after {
-  transform: scaleX(1);
+  background: var(--surface-2);
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-left: 6px;
+  gap: 6px;
+  margin-left: 4px;
 }
 
 .header-github,
 .header-settings {
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.header-github:hover,
+.header-settings:hover {
+  border-color: var(--border);
+}
+
+.header-settings.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .burger {
@@ -128,31 +113,23 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
-  transition:
-    border-color 0.2s,
-    background-color 0.2s;
-}
-
-.burger:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
 }
 
 .burger span {
   display: block;
-  width: 16px;
+  width: 14px;
   height: 2px;
-  border-radius: 2px;
+  border-radius: 1px;
   background: var(--text);
   transition:
-    transform 0.25s var(--ease),
-    opacity 0.2s;
+    transform 0.2s var(--ease),
+    opacity 0.15s;
 }
 
 .burger.is-open span:nth-child(1) {
@@ -175,7 +152,7 @@
 
 .site-footer {
   margin-top: auto;
-  padding: 18px 0;
+  padding: 12px 0;
   border-top: 1px solid var(--border);
   background: var(--bg-soft);
 }
@@ -185,18 +162,18 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 6px 14px;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
 }
 
 .site-footer__brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   color: var(--text-soft);
-  font-weight: 700;
-  font-size: 0.84rem;
+  font-weight: 600;
+  font-size: 0.78rem;
   text-decoration: none;
 }
 
@@ -211,51 +188,40 @@
 .site-footer__link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--text-soft);
+  gap: 4px;
+  color: var(--muted);
 }
 
 .site-footer__link:hover {
-  color: var(--accent);
+  color: var(--text);
   text-decoration: none;
 }
 
 /* ---------- Каркас страниц ---------- */
 
 .page {
-  padding: clamp(24px, 3.4vw, 40px) 0 clamp(40px, 5vw, 64px);
+  padding: 18px 0 28px;
 }
 
-.page-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  margin-bottom: 20px;
-}
-
-.page-head__main {
-  max-width: 720px;
-}
-
-.page-head h1 {
-  margin: 0 0 6px;
-  font-size: clamp(1.7rem, 3vw, 2.25rem);
-}
-
-.page-head__lead {
-  max-width: 680px;
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.55;
-}
-
-.page-head__aside {
+.view-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-bottom: 4px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
+.view-head h1 {
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.view-head__aside {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ---------- Адаптив ---------- */
@@ -288,11 +254,11 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateY(-10px);
+    transform: translateY(-6px);
     transition:
-      opacity 0.25s var(--ease),
-      transform 0.25s var(--ease),
-      visibility 0.25s;
+      opacity 0.2s var(--ease),
+      transform 0.2s var(--ease),
+      visibility 0.2s;
   }
 
   .nav--mobile.is-open {
@@ -305,42 +271,25 @@
   .nav--mobile__inner {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 16px clamp(16px, 4vw, 32px) 32px;
+    gap: 2px;
+    padding: 12px clamp(12px, 3vw, 24px) 24px;
   }
 
   .nav--mobile .nav__link {
     justify-content: space-between;
-    padding: 14px 12px;
+    padding: 11px 10px;
     border: 1px solid transparent;
-    border-radius: 12px;
-    font-size: 1.02rem;
-  }
-
-  .nav--mobile .nav__link::after {
-    display: none;
-  }
-
-  .nav--mobile .nav__link:hover {
-    border-color: var(--border);
+    font-size: 0.92rem;
   }
 
   .nav--mobile .nav__link.is-active {
-    border-color: rgba(91, 140, 255, 0.3);
+    border-color: rgba(79, 140, 255, 0.3);
     background: var(--accent-soft);
     color: var(--accent);
   }
 }
 
 @media (max-width: 480px) {
-  .site-header__inner {
-    gap: 12px;
-  }
-
-  .brand__name {
-    font-size: 0.96rem;
-  }
-
   .site-footer__note {
     order: 3;
     flex-basis: 100%;

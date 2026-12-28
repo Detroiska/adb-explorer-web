@@ -1,7 +1,7 @@
 .notfound-page {
   display: flex;
   align-items: center;
-  min-height: 62vh;
+  min-height: 55vh;
 }
 
 .notfound {
@@ -9,30 +9,29 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  max-width: 640px;
+  gap: 6px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: clamp(32px, 6vw, 56px) 24px;
+  padding: 34px 20px;
   overflow: hidden;
   text-align: center;
 }
 
 .notfound__code {
   position: absolute;
-  top: -30px;
+  top: -24px;
   left: 50%;
   z-index: 0;
   color: var(--surface-2);
-  font-size: clamp(7rem, 20vw, 12rem);
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font-family: var(--mono);
+  font-size: clamp(5rem, 14vw, 8rem);
+  font-weight: 700;
   line-height: 1;
   pointer-events: none;
   transform: translateX(-50%);
   user-select: none;
 }
 
-.notfound__icon,
 .notfound h1,
 .notfound p,
 .notfound__actions {
@@ -40,33 +39,20 @@
   z-index: 1;
 }
 
-.notfound__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 64px;
-  margin-top: 40px;
-  border-radius: 18px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
 .notfound h1 {
-  margin: 8px 0 4px;
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  margin: 26px 0 0;
+  font-size: 1.15rem;
 }
 
 .notfound p {
-  max-width: 440px;
-  margin: 0 0 14px;
+  margin: 0 0 10px;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.84rem;
 }
 
 .notfound__actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
