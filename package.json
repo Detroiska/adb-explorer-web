@@ -1,0 +1,26 @@
+{
+  "name": "adb-explorer-frontend",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Клиентская часть ADB Explorer — SPA для просмотра и передачи файлов Android через ADB",
+  "type": "module",
+  "scripts": {
+    "dev": "node node_modules/vite/bin/vite.js",
+    "build": "node node_modules/vite/bin/vite.js build",
+    "preview": "node node_modules/vite/bin/vite.js preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
