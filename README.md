@@ -93,7 +93,3 @@ npm run preview  # предпросмотр сборки
 
 Workflow `.github/workflows/deploy.yml` при push в `main` собирает проект и публикует `dist/` на GitHub Pages
 (Settings → Pages → Source: GitHub Actions).
-
-## Автор
-
-Широков Архип Валерьевич, 2026. Учебный проект по дисциплине «Веб-технологии в бизнесе».
