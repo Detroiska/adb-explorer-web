@@ -8,7 +8,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { STORAGE_KEYS } from '../lib/storage.js';
 import { ANDROID_VERSIONS, createInitialDevices } from '../data/demo.js';
 import { validateDevice } from '../lib/validators.js';
-import { formatDate, formatDateShort, uid, cx } from '../lib/format.js';
+import { formatDate, uid, cx } from '../lib/format.js';
 
 const CONNECTION_LABELS = {
   usb: 'USB-кабель',
@@ -22,14 +22,7 @@ const EMPTY_FORM = {
   storage: '',
   connection: 'usb',
   usbDebugging: false,
-  lastCheck: '',
 };
-
-function todayIso() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset();
-  return new Date(now.getTime() - offset * 60 * 1000).toISOString().slice(0, 10);
-}
 
 export default function DevicesPage() {
   const { toast } = useToast();
@@ -51,8 +44,7 @@ export default function DevicesPage() {
 
   const focusFirstInvalid = () => {
     window.requestAnimationFrame(() => {
-      const invalid = document.querySelector('#device-form [aria-invalid="true"]');
-      invalid?.focus();
+      document.querySelector('#device-form [aria-invalid="true"]')?.focus();
     });
   };
 
@@ -76,7 +68,6 @@ export default function DevicesPage() {
         storage: Number(form.storage),
         connection: form.connection,
         usbDebugging: form.usbDebugging,
-        lastCheck: form.lastCheck,
         createdAt: Date.now(),
         demo: false,
       };
@@ -100,27 +91,23 @@ export default function DevicesPage() {
 
   const restoreDemoDevices = () => {
     setDevices(createInitialDevices());
+    setLastSubmitted(null);
     toast('Демо-устройства восстановлены', 'success');
   };
 
   const demoCount = devices.filter((item) => item.demo).length;
   const customCount = devices.length - demoCount;
-  const today = todayIso();
 
   return (
     <div className="page devices-page">
       <div className="container">
         <header className="page-head">
           <div className="page-head__main">
-            <span className="eyebrow">Оборудование</span>
             <h1>Устройства</h1>
-            <p className="page-head__lead">
-              Список Android-устройств, с которыми работает проводник. В демо-режиме устройства можно добавлять
-              вручную — они сохраняются в браузере и сразу появляются в проводнике.
-            </p>
+            <p className="page-head__lead">Устройства, доступные в проводнике. Добавленные вручную сохраняются в браузере.</p>
           </div>
           <div className="page-head__aside">
-            <Link to="/explorer" className="btn btn--secondary">
+            <Link to="/" className="btn btn--secondary">
               <Icon name="layers" size={17} />
               Открыть проводник
             </Link>
@@ -134,7 +121,7 @@ export default function DevicesPage() {
                 <h2 id="devices-list-title">Мои устройства</h2>
                 <p className="section-inline-head__sub">
                   {devices.length
-                    ? `Всего: ${devices.length} · демо: ${demoCount} · добавлено вручную: ${customCount}`
+                    ? `Всего: ${devices.length} · демо: ${demoCount} · вручную: ${customCount}`
                     : 'Список пуст'}
                 </p>
               </div>
@@ -149,10 +136,10 @@ export default function DevicesPage() {
             {devices.length === 0 ? (
               <div className="empty-state card">
                 <span className="empty-state__icon">
-                  <Icon name="smartphone" size={30} />
+                  <Icon name="smartphone" size={28} />
                 </span>
-                <h3>Устройств пока нет</h3>
-                <p>Добавьте устройство через форму справа или верните демо-набор из двух телефонов.</p>
+                <h3>Устройств нет</h3>
+                <p>Добавьте устройство через форму или верните демо-набор.</p>
                 <button type="button" className="btn btn--primary" onClick={restoreDemoDevices}>
                   <Icon name="reset" size={16} />
                   Вернуть демо-устройства
@@ -164,14 +151,14 @@ export default function DevicesPage() {
                   <article className="device-card card" key={device.id}>
                     <div className="device-card__top">
                       <span className="device-card__icon">
-                        <Icon name="smartphone" size={24} />
+                        <Icon name="smartphone" size={22} />
                       </span>
                       <div className="device-card__titles">
                         <h3>{device.model}</h3>
                         <p className="device-card__serial">S/N {device.serial}</p>
                       </div>
                       <span className={cx('badge', device.demo ? 'badge--accent' : 'badge--neutral')}>
-                        {device.demo ? 'Демо' : 'Добавлено'}
+                        {device.demo ? 'Демо' : 'Вручную'}
                       </span>
                     </div>
 
@@ -191,22 +178,15 @@ export default function DevicesPage() {
                           {CONNECTION_LABELS[device.connection] || '—'}
                         </dd>
                       </div>
-                      <div>
-                        <dt>Проверка</dt>
-                        <dd>
-                          <Icon name="clock" size={14} />
-                          {formatDateShort(device.lastCheck)}
-                        </dd>
-                      </div>
                     </dl>
 
                     <div className="device-card__foot">
                       <span className="device-status is-online">
                         <span className="status-dot" />
-                        Доступно в демо-проводнике
+                        Доступно в проводнике
                       </span>
                       <div className="device-card__actions">
-                        <Link to="/explorer" className="btn btn--sm btn--secondary">
+                        <Link to="/" className="btn btn--sm btn--secondary">
                           <Icon name="folderOpen" size={15} />
                           Открыть
                         </Link>
@@ -235,7 +215,7 @@ export default function DevicesPage() {
                 </span>
                 <div>
                   <h2 id="add-device-title">Добавить устройство</h2>
-                  <p>Заполните карточку устройства. Отправка имитируется, данные сохраняются в localStorage.</p>
+                  <p>Отправка имитируется, данные сохраняются в localStorage.</p>
                 </div>
               </div>
 
@@ -258,32 +238,32 @@ export default function DevicesPage() {
                   />
                 </Field>
 
-                <div className="form-grid">
-                  <Field
-                    label="Серийный номер"
-                    htmlFor="dev-serial"
-                    error={errors.serial}
-                    hint="Латинские буквы, цифры, «.», «-», «_» — от 4 до 32 символов"
+                <Field
+                  label="Серийный номер"
+                  htmlFor="dev-serial"
+                  error={errors.serial}
+                  hint="Латинские буквы, цифры, «.», «-», «_» — от 4 до 32 символов"
+                  required
+                >
+                  <input
+                    id="dev-serial"
+                    name="serial"
+                    type="text"
+                    className="input"
+                    placeholder="R58M12ABCDE"
+                    value={form.serial}
+                    onChange={(event) => updateField('serial', event.target.value)}
+                    aria-invalid={Boolean(errors.serial)}
+                    aria-describedby={errors.serial ? 'dev-serial-error' : 'dev-serial-hint'}
                     required
-                  >
-                    <input
-                      id="dev-serial"
-                      name="serial"
-                      type="text"
-                      className="input"
-                      placeholder="R58M12ABCDE"
-                      value={form.serial}
-                      onChange={(event) => updateField('serial', event.target.value)}
-                      aria-invalid={Boolean(errors.serial)}
-                      aria-describedby={errors.serial ? 'dev-serial-error' : 'dev-serial-hint'}
-                      required
-                      pattern="[A-Za-z0-9._\-]{4,32}"
-                      maxLength={32}
-                      autoComplete="off"
-                      spellCheck={false}
-                    />
-                  </Field>
+                    pattern="[A-Za-z0-9._\-]{4,32}"
+                    maxLength={32}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                </Field>
 
+                <div className="form-grid">
                   <Field label="Версия Android" htmlFor="dev-android" error={errors.android} required>
                     <select
                       id="dev-android"
@@ -303,9 +283,7 @@ export default function DevicesPage() {
                       ))}
                     </select>
                   </Field>
-                </div>
 
-                <div className="form-grid">
                   <Field
                     label="Объём памяти, ГБ"
                     htmlFor="dev-storage"
@@ -328,21 +306,6 @@ export default function DevicesPage() {
                       max={2048}
                       step={1}
                       inputMode="numeric"
-                    />
-                  </Field>
-
-                  <Field label="Дата последней проверки" htmlFor="dev-last-check" error={errors.lastCheck} required>
-                    <input
-                      id="dev-last-check"
-                      name="lastCheck"
-                      type="date"
-                      className="input"
-                      value={form.lastCheck}
-                      max={today}
-                      onChange={(event) => updateField('lastCheck', event.target.value)}
-                      aria-invalid={Boolean(errors.lastCheck)}
-                      aria-describedby={errors.lastCheck ? 'dev-last-check-error' : undefined}
-                      required
                     />
                   </Field>
                 </div>
@@ -428,7 +391,7 @@ export default function DevicesPage() {
                     </span>
                     <div>
                       <h3>Данные отправлены (имитация)</h3>
-                      <p>Устройство сохранено в localStorage и доступно в проводнике.</p>
+                      <p>Устройство сохранено в localStorage.</p>
                     </div>
                     <button
                       type="button"
@@ -465,10 +428,6 @@ export default function DevicesPage() {
                       <dd>{lastSubmitted.usbDebugging ? 'Включена' : 'Выключена'}</dd>
                     </div>
                     <div>
-                      <dt>Дата проверки</dt>
-                      <dd>{formatDateShort(lastSubmitted.lastCheck)}</dd>
-                    </div>
-                    <div>
                       <dt>Создано</dt>
                       <dd>{formatDate(lastSubmitted.createdAt)}</dd>
                     </div>
@@ -483,11 +442,7 @@ export default function DevicesPage() {
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Удалить устройство?"
-        text={
-          deleteTarget
-            ? `Устройство «${deleteTarget.model}» (${deleteTarget.serial}) будет удалено из списка. Демо-файлы в проводнике останутся в localStorage.`
-            : ''
-        }
+        text={deleteTarget ? `Устройство «${deleteTarget.model}» (${deleteTarget.serial}) будет удалено из списка.` : ''}
         confirmLabel="Удалить"
         danger
         onConfirm={handleDelete}

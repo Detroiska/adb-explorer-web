@@ -2,7 +2,7 @@ export const STORAGE_KEYS = {
   settings: 'adbx.settings',
   devices: 'adbx.devices',
   fs: 'adbx.demoFs',
-  feedback: 'adbx.feedback',
+  transfers: 'adbx.transfers',
 };
 
 export function readStorage(key, fallback) {

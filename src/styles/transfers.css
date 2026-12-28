@@ -1,0 +1,129 @@
+.history-card {
+  padding: clamp(16px, 2.2vw, 22px);
+}
+
+.history-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 6px;
+}
+
+.history-card__head h2 {
+  margin: 0 0 3px;
+  font-size: 1.05rem;
+}
+
+.history-card__summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 84px 110px 150px;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-item:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.history-item__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.history-item__icon.is-done {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.history-item__icon.is-canceled {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.history-item__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.history-item__name {
+  overflow: hidden;
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.history-item__route {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.74rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.history-item__size,
+.history-item__date {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .history-item {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon main badge'
+      'icon main date';
+    row-gap: 4px;
+  }
+
+  .history-item__icon {
+    grid-area: icon;
+  }
+
+  .history-item__main {
+    grid-area: main;
+  }
+
+  .history-item .badge {
+    grid-area: badge;
+    justify-self: end;
+  }
+
+  .history-item__size {
+    display: none;
+  }
+
+  .history-item__date {
+    grid-area: date;
+  }
+}

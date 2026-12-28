@@ -29,7 +29,6 @@ export const DEMO_DEVICES = [
     storage: 128,
     connection: 'usb',
     usbDebugging: true,
-    lastCheck: '2026-12-27',
     createdAt: dt('2026-12-01T10:00:00'),
     demo: true,
   },
@@ -41,7 +40,6 @@ export const DEMO_DEVICES = [
     storage: 256,
     connection: 'wifi',
     usbDebugging: true,
-    lastCheck: '2026-12-26',
     createdAt: dt('2026-12-03T12:30:00'),
     demo: true,
   },
@@ -65,12 +63,11 @@ const README_TEXT = `ADB Explorer
   npm install
   npm run dev
 
-Маршруты приложения:
-  /            — обзор
-  /explorer    — проводник (демо)
+Разделы приложения:
+  /            — проводник (демо)
   /devices     — устройства
+  /transfers   — история передач
   /docs        — документация
-  /support     — поддержка
   /settings    — настройки
 `;
 

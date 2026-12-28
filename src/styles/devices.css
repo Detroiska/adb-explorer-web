@@ -72,7 +72,7 @@
 
 .device-meta {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin: 0 0 16px;
   padding: 12px;
@@ -147,6 +147,10 @@
 @media (max-width: 600px) {
   .device-meta {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .device-meta > div:last-child {
+    grid-column: 1 / -1;
   }
 
   .device-card__top {

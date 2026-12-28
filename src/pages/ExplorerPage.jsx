@@ -46,6 +46,7 @@ export default function ExplorerPage() {
   const [sorts, setSorts] = useState(DEFAULT_SORTS);
   const [selected, setSelected] = useState({ local: new Set(), phone: new Set() });
   const [transfers, setTransfers] = useState([]);
+  const [, setHistory] = useLocalStorage(STORAGE_KEYS.transfers, [], Array.isArray);
   const [preview, setPreview] = useState(null);
   const [folderModalOpen, setFolderModalOpen] = useState(false);
   const [resetConfirm, setResetConfirm] = useState(false);
@@ -368,6 +369,21 @@ export default function ExplorerPage() {
       ),
     );
 
+    setHistory((prev) => {
+      const records = finished.map((item) => ({
+        id: item.id,
+        name: item.name,
+        action: item.action,
+        fromLabel: item.fromLabel,
+        toLabel: item.toLabel,
+        total: item.total,
+        status: 'done',
+        finishedAt: Date.now(),
+      }));
+      const previous = Array.isArray(prev) ? prev : [];
+      return [...records, ...previous].slice(0, 30);
+    });
+
     if (finished.length === 1) {
       const item = finished[0];
       toast(
@@ -379,12 +395,29 @@ export default function ExplorerPage() {
     } else {
       toast(`Завершено операций: ${finished.length}`, 'success');
     }
-  }, [transfers, setFs, toast]);
+  }, [transfers, setFs, setHistory, toast]);
 
   const cancelTransfer = (id) => {
+    const target = transfers.find((item) => item.id === id && item.status === 'running');
     setTransfers((prev) =>
       prev.map((item) => (item.id === id && item.status === 'running' ? { ...item, status: 'canceled' } : item)),
     );
+    if (target) {
+      setHistory((prev) => {
+        const record = {
+          id: target.id,
+          name: target.name,
+          action: target.action,
+          fromLabel: target.fromLabel,
+          toLabel: target.toLabel,
+          total: target.total,
+          transferred: Math.round(target.transferred),
+          status: 'canceled',
+          finishedAt: Date.now(),
+        };
+        return [record, ...(Array.isArray(prev) ? prev : [])].slice(0, 30);
+      });
+    }
   };
 
   const clearFinished = () => {
@@ -433,6 +466,7 @@ export default function ExplorerPage() {
   const resetDemo = () => {
     setFs(createInitialFs());
     setTransfers([]);
+    setHistory([]);
     setPaths({ local: [], phone: [] });
     setSelected({ local: new Set(), phone: new Set() });
     setSorts(DEFAULT_SORTS);
@@ -442,20 +476,16 @@ export default function ExplorerPage() {
   };
 
   const phoneEmptyMessage = !deviceId
-    ? 'Устройство не выбрано. Добавьте его в разделе «Устройства» или сбросьте демо-данные в настройках.'
-    : 'Папка пуста. Загрузите файл, создайте папку или скопируйте файлы с компьютера.';
+    ? 'Устройство не выбрано. Добавьте его в разделе «Устройства».'
+    : 'Папка пуста';
 
   return (
     <div className="page explorer-page">
       <div className="container">
         <header className="page-head">
           <div className="page-head__main">
-            <span className="eyebrow">Инструмент</span>
             <h1>Проводник</h1>
-            <p className="page-head__lead">
-              Два окна — компьютер и телефон. Отмечайте файлы, перетаскивайте их между панелями и открывайте
-              предпросмотр двойным кликом.
-            </p>
+            <p className="page-head__lead">Копируйте файлы между компьютером и телефоном.</p>
           </div>
           <div className="page-head__aside">
             <span className="badge badge--accent">
@@ -465,12 +495,11 @@ export default function ExplorerPage() {
           </div>
         </header>
 
-        <div className="notice">
-          <Icon name="info" size={18} />
+        <div className="notice notice--slim">
+          <Icon name="info" size={16} />
           <p>
-            Операции имитируются, а файлы, папки и настройки сохраняются в <code>localStorage</code> вашего
-            браузера. Реальное подключение по ADB выполняет локальный сервер — подробнее в{' '}
-            <Link to="/docs">документации</Link>.
+            Демо-режим: операции имитируются, данные хранятся в <code>localStorage</code>.{' '}
+            <Link to="/docs">Подробнее</Link>
           </p>
         </div>
 
@@ -523,8 +552,8 @@ export default function ExplorerPage() {
           <div className="notice notice--warn">
             <Icon name="alert" size={18} />
             <p>
-              Нет доступных устройств. <Link to="/devices">Добавьте устройство</Link> в разделе «Устройства» или
-              восстановите демо-данные в <Link to="/settings">настройках</Link>.
+              Нет устройств. <Link to="/devices">Добавьте устройство</Link> или восстановите демо-набор в{' '}
+              <Link to="/settings">настройках</Link>.
             </p>
           </div>
         )}
@@ -560,7 +589,7 @@ export default function ExplorerPage() {
               dragOver={dragOver === 'local'}
               onRowDragStart={(event, entry) => handleRowDragStart('local', event, entry)}
               onDragEnd={handleDragEnd}
-              emptyMessage="Папка пуста. Загрузите файл или создайте папку."
+              emptyMessage="Папка пуста"
               {...makeDropHandlers('local')}
             />
           </div>
@@ -617,32 +646,10 @@ export default function ExplorerPage() {
 
         <TransferPanel transfers={transfers} onCancel={cancelTransfer} onClearFinished={clearFinished} />
 
-        <div className="explorer-tips">
-          <div className="tip">
-            <span className="tip__icon">
-              <Icon name="mouse" size={17} />
-            </span>
-            <p>
-              <strong>Двойной клик</strong> открывает папку или предпросмотр файла
-            </p>
-          </div>
-          <div className="tip">
-            <span className="tip__icon">
-              <Icon name="move" size={17} />
-            </span>
-            <p>
-              <strong>Перетаскивание</strong> копирует выбранные файлы в другую панель
-            </p>
-          </div>
-          <div className="tip">
-            <span className="tip__icon">
-              <Icon name="check" size={17} />
-            </span>
-            <p>
-              <strong>Ctrl / Cmd + клик</strong> отмечает несколько файлов
-            </p>
-          </div>
-        </div>
+        <p className="explorer-hint">
+          Двойной клик — открыть папку или предпросмотр · Ctrl / Cmd + клик — выбрать несколько ·
+          перетаскивание — копировать между панелями
+        </p>
       </div>
 
       <input

@@ -11,18 +11,15 @@ export default function NotFoundPage() {
             <Icon name="folderOpen" size={30} />
           </span>
           <h1>Такой страницы нет</h1>
-          <p>
-            Кажется, ссылка устарела или в адресе опечатка. Вернитесь на главную или откройте проводник — там
-            всё на месте.
-          </p>
+          <p>Ссылка устарела или в адресе опечатка.</p>
           <div className="notfound__actions">
             <Link to="/" className="btn btn--primary">
-              <Icon name="arrowLeft" size={16} />
-              На главную
-            </Link>
-            <Link to="/explorer" className="btn btn--ghost">
               <Icon name="layers" size={16} />
               В проводник
+            </Link>
+            <Link to="/docs" className="btn btn--ghost">
+              <Icon name="book" size={16} />
+              Документация
             </Link>
           </div>
         </div>

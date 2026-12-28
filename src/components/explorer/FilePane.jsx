@@ -1,6 +1,6 @@
 import Icon from '../Icon.jsx';
 import { KIND_ICONS } from '../../data/demo.js';
-import { formatSize, formatDate, cx, countLabel } from '../../lib/format.js';
+import { formatSize, formatDate, cx } from '../../lib/format.js';
 
 const COLUMNS = [
   { key: 'name', label: 'Имя' },
@@ -110,25 +110,19 @@ export default function FilePane({
         })}
       </nav>
 
-      <div className="pane__bar">
-        {selectedNames.length > 0 ? (
-          <>
-            <span className="pane__bar-count">Выбрано: {selectedNames.length}</span>
-            <button type="button" className="btn btn--sm btn--primary" onClick={() => onCopySelected(selectedNames)}>
-              {side === 'phone' && <Icon name="arrowLeft" size={14} />}
-              {copyLabel}
-              {side === 'local' && <Icon name="arrowRight" size={14} />}
-            </button>
-            <button type="button" className="btn btn--sm btn--ghost" onClick={onClearSelection}>
-              Снять выбор
-            </button>
-          </>
-        ) : (
-          <span className="pane__bar-count">
-            {entries.length ? countLabel(entries.length, ['элемент', 'элемента', 'элементов']) : 'Пусто'}
-          </span>
-        )}
-      </div>
+      {selectedNames.length > 0 && (
+        <div className="pane__bar">
+          <span className="pane__bar-count">Выбрано: {selectedNames.length}</span>
+          <button type="button" className="btn btn--sm btn--primary" onClick={() => onCopySelected(selectedNames)}>
+            {side === 'phone' && <Icon name="arrowLeft" size={14} />}
+            {copyLabel}
+            {side === 'local' && <Icon name="arrowRight" size={14} />}
+          </button>
+          <button type="button" className="btn btn--sm btn--ghost" onClick={onClearSelection}>
+            Снять выбор
+          </button>
+        </div>
+      )}
 
       <div className="pane__table-wrap">
         <table className="files-table">

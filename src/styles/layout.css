@@ -24,7 +24,7 @@
 .site-header__inner {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 20px;
   height: var(--header-h);
 }
 
@@ -32,7 +32,7 @@
   display: inline-flex;
   align-items: center;
   flex: none;
-  gap: 11px;
+  gap: 10px;
   color: var(--text);
   text-decoration: none;
 }
@@ -42,34 +42,19 @@
 }
 
 .brand__logo {
-  filter: drop-shadow(0 4px 12px rgba(91, 140, 255, 0.35));
-  transition: transform 0.35s var(--ease);
+  filter: drop-shadow(0 4px 12px rgba(91, 140, 255, 0.3));
+  transition: transform 0.3s var(--ease);
 }
 
 .brand:hover .brand__logo {
   transform: rotate(-6deg) scale(1.05);
 }
 
-.brand__text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
 .brand__name {
+  color: var(--text);
   font-size: 1.02rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: var(--text);
-}
-
-.brand__tag {
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .nav--desktop {
@@ -190,72 +175,55 @@
 
 .site-footer {
   margin-top: auto;
-  padding: 48px 0 24px;
+  padding: 18px 0;
   border-top: 1px solid var(--border);
   background: var(--bg-soft);
 }
 
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
-  gap: 40px;
-}
-
-.footer-brand p {
-  max-width: 340px;
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 0.88rem;
-  line-height: 1.65;
-}
-
-.footer-col h3 {
-  margin-bottom: 14px;
-  color: var(--muted);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.footer-col ul {
+.site-footer__inner {
   display: flex;
-  flex-direction: column;
-  gap: 9px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--muted);
+  font-size: 0.78rem;
 }
 
-.footer-col a {
+.site-footer__brand {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--text-soft);
-  font-size: 0.88rem;
-}
-
-.footer-col a:hover {
-  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.84rem;
   text-decoration: none;
 }
 
-.footer-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-top: 40px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
+.site-footer__brand:hover {
+  text-decoration: none;
+}
+
+.site-footer__note {
   color: var(--muted);
-  font-size: 0.78rem;
+}
+
+.site-footer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-soft);
+}
+
+.site-footer__link:hover {
+  color: var(--accent);
+  text-decoration: none;
 }
 
 /* ---------- Каркас страниц ---------- */
 
 .page {
-  padding: clamp(28px, 4vw, 48px) 0 clamp(56px, 7vw, 88px);
+  padding: clamp(24px, 3.4vw, 40px) 0 clamp(40px, 5vw, 64px);
 }
 
 .page-head {
@@ -263,31 +231,31 @@
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px 24px;
-  margin-bottom: 26px;
+  gap: 12px 24px;
+  margin-bottom: 20px;
 }
 
 .page-head__main {
-  max-width: 780px;
+  max-width: 720px;
 }
 
 .page-head h1 {
-  margin: 10px 0 12px;
-  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  margin: 0 0 6px;
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
 }
 
 .page-head__lead {
-  max-width: 720px;
+  max-width: 680px;
   color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: 0.95rem;
+  line-height: 1.55;
 }
 
 .page-head__aside {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
 }
 
 /* ---------- Адаптив ---------- */
@@ -365,10 +333,6 @@
 }
 
 @media (max-width: 480px) {
-  .brand__tag {
-    display: none;
-  }
-
   .site-header__inner {
     gap: 12px;
   }
@@ -376,22 +340,9 @@
   .brand__name {
     font-size: 0.96rem;
   }
-}
 
-@media (max-width: 768px) {
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 28px 32px;
-  }
-
-  .footer-brand {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 480px) {
-  .footer-grid {
-    grid-template-columns: 1fr;
-    gap: 26px;
+  .site-footer__note {
+    order: 3;
+    flex-basis: 100%;
   }
 }

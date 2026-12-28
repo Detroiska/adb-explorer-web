@@ -237,6 +237,17 @@
   color: inherit;
 }
 
+.notice--slim {
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+}
+
+.notice--slim > .icon {
+  margin-top: 0;
+}
+
 .notice--warn {
   border-color: rgba(251, 191, 36, 0.3);
   background: var(--warn-soft);
@@ -244,95 +255,6 @@
 
 .notice--warn > .icon {
   color: var(--warn);
-}
-
-/* ---------- Аккордеон ---------- */
-
-.accordion {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.accordion__item {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: var(--surface-2);
-  transition:
-    border-color 0.2s,
-    background-color 0.2s;
-}
-
-.accordion__item.is-open {
-  border-color: rgba(91, 140, 255, 0.35);
-  background: var(--surface);
-}
-
-.accordion__heading {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.accordion__trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  padding: 15px 16px;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.94rem;
-  font-weight: 600;
-  text-align: left;
-  transition: color 0.2s;
-}
-
-.accordion__trigger:hover {
-  color: var(--accent);
-}
-
-.accordion__chevron {
-  display: inline-flex;
-  flex: none;
-  color: var(--muted);
-  transition:
-    transform 0.3s var(--ease),
-    color 0.2s;
-}
-
-.accordion__item.is-open .accordion__chevron {
-  color: var(--accent);
-  transform: rotate(180deg);
-}
-
-.accordion__panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.35s var(--ease);
-}
-
-.accordion__item.is-open .accordion__panel {
-  grid-template-rows: 1fr;
-}
-
-.accordion__panel-inner {
-  overflow: hidden;
-}
-
-.accordion__content {
-  padding: 0 16px 16px;
-  color: var(--text-soft);
-  font-size: 0.9rem;
-  line-height: 1.65;
-}
-
-.accordion__content p {
-  margin: 0;
-  color: inherit;
 }
 
 /* ---------- Блоки кода ---------- */

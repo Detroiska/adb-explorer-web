@@ -2,10 +2,9 @@
 @import './base.css';
 @import './layout.css';
 @import './components.css';
-@import './overview.css';
 @import './explorer.css';
 @import './devices.css';
+@import './transfers.css';
 @import './docs.css';
-@import './support.css';
 @import './settings.css';
 @import './misc.css';

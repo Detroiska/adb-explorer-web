@@ -1,21 +1,25 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { readStorage, writeStorage, STORAGE_KEYS } from '../lib/storage.js';
 
+export const THEMES = ['dark', 'light', 'system'];
+
 export const DEFAULT_SETTINGS = {
-  serverUrl: 'http://127.0.0.1:8787',
-  autoRefresh: true,
-  refreshInterval: 5,
   theme: 'dark',
   showHidden: false,
 };
 
 const SettingsContext = createContext(null);
 
+function normalizeSettings(raw) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  return {
+    theme: THEMES.includes(source.theme) ? source.theme : DEFAULT_SETTINGS.theme,
+    showHidden: Boolean(source.showHidden),
+  };
+}
+
 export function SettingsProvider({ children }) {
-  const [settings, setSettings] = useState(() => {
-    const stored = readStorage(STORAGE_KEYS.settings, {});
-    return { ...DEFAULT_SETTINGS, ...(stored && typeof stored === 'object' ? stored : {}) };
-  });
+  const [settings, setSettings] = useState(() => normalizeSettings(readStorage(STORAGE_KEYS.settings, null)));
 
   const [systemDark, setSystemDark] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches,
@@ -37,7 +41,7 @@ export function SettingsProvider({ children }) {
 
   const updateSettings = useCallback((patch) => {
     setSettings((prev) => {
-      const next = { ...prev, ...patch };
+      const next = normalizeSettings({ ...prev, ...patch });
       writeStorage(STORAGE_KEYS.settings, next);
       return next;
     });

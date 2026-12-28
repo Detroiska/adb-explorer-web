@@ -5,19 +5,17 @@ import Icon from './Icon.jsx';
 import { GITHUB_URL } from '../lib/constants.js';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Обзор', end: true },
-  { to: '/explorer', label: 'Проводник' },
+  { to: '/', label: 'Проводник', end: true },
   { to: '/devices', label: 'Устройства' },
+  { to: '/transfers', label: 'Передачи' },
   { to: '/docs', label: 'Документация' },
-  { to: '/support', label: 'Поддержка' },
 ];
 
 const PAGE_TITLES = {
-  '/': 'Обзор',
-  '/explorer': 'Проводник',
+  '/': 'Проводник',
   '/devices': 'Устройства',
+  '/transfers': 'Передачи',
   '/docs': 'Документация',
-  '/support': 'Поддержка',
   '/settings': 'Настройки',
 };
 
@@ -75,12 +73,9 @@ export default function Layout() {
 
       <header className="site-header">
         <div className="container site-header__inner">
-          <Link to="/" className="brand" aria-label="ADB Explorer — на главную">
-            <Logo size={38} className="brand__logo" />
-            <span className="brand__text">
-              <span className="brand__name">ADB Explorer</span>
-              <span className="brand__tag">Android files in browser</span>
-            </span>
+          <Link to="/" className="brand" aria-label="ADB Explorer — в проводник">
+            <Logo size={36} className="brand__logo" />
+            <span className="brand__name">ADB Explorer</span>
           </Link>
 
           <nav className="nav nav--desktop" aria-label="Основная навигация">
@@ -144,7 +139,7 @@ export default function Layout() {
               <Icon name="settings" size={18} />
             </NavLink>
             <a className="nav__link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-              <span>GitHub проекта</span>
+              <span>GitHub</span>
               <Icon name="external" size={18} />
             </a>
           </div>
@@ -156,62 +151,16 @@ export default function Layout() {
       </main>
 
       <footer className="site-footer">
-        <div className="container">
-          <div className="footer-grid">
-            <div className="footer-brand">
-              <Link to="/" className="brand brand--footer">
-                <Logo size={34} />
-                <span className="brand__text">
-                  <span className="brand__name">ADB Explorer</span>
-                  <span className="brand__tag">Android files in browser</span>
-                </span>
-              </Link>
-              <p>
-                Локальный веб-инструмент для просмотра и передачи файлов между компьютером и
-                Android-устройством через ADB.
-              </p>
-            </div>
-            <div className="footer-col">
-              <h3>Разделы</h3>
-              <ul>
-                <li>
-                  <Link to="/">Обзор</Link>
-                </li>
-                <li>
-                  <Link to="/explorer">Проводник</Link>
-                </li>
-                <li>
-                  <Link to="/devices">Устройства</Link>
-                </li>
-                <li>
-                  <Link to="/docs">Документация</Link>
-                </li>
-                <li>
-                  <Link to="/support">Поддержка</Link>
-                </li>
-              </ul>
-            </div>
-            <div className="footer-col">
-              <h3>Проект</h3>
-              <ul>
-                <li>
-                  <Link to="/docs">Как подключить телефон</Link>
-                </li>
-                <li>
-                  <Link to="/settings">Настройки и данные</Link>
-                </li>
-                <li>
-                  <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-                    Репозиторий GitHub <Icon name="external" size={13} />
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="footer-bottom">
-            <span>© 2026 ADB Explorer</span>
-            <span>Учебный проект · «Веб-технологии в бизнесе»</span>
-          </div>
+        <div className="container site-footer__inner">
+          <Link to="/" className="site-footer__brand">
+            <Logo size={22} />
+            <span>ADB Explorer</span>
+          </Link>
+          <span className="site-footer__note">Учебный проект · Веб-технологии в бизнесе · 2026</span>
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="site-footer__link">
+            GitHub
+            <Icon name="external" size={13} />
+          </a>
         </div>
       </footer>
     </div>
