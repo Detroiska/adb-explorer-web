@@ -8,7 +8,7 @@ export function formatSize(bytes) {
     value /= 1024;
     index += 1;
   }
-  const rounded = value >= 100 || index === 0 ? Math.round(value) : value.toFixed(1);
+  const rounded = value >= 100 || index === 0 ? String(Math.round(value)) : value.toFixed(1).replace('.', ',');
   return `${rounded} ${units[index]}`;
 }
 

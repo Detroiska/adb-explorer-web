@@ -5,7 +5,7 @@ import Icon from './Icon.jsx';
 import { GITHUB_URL } from '../lib/constants.js';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Главная', end: true },
+  { to: '/', label: 'Обзор', end: true },
   { to: '/explorer', label: 'Проводник' },
   { to: '/devices', label: 'Устройства' },
   { to: '/docs', label: 'Документация' },
@@ -13,7 +13,7 @@ const NAV_ITEMS = [
 ];
 
 const PAGE_TITLES = {
-  '/': 'Главная',
+  '/': 'Обзор',
   '/explorer': 'Проводник',
   '/devices': 'Устройства',
   '/docs': 'Документация',
@@ -175,7 +175,7 @@ export default function Layout() {
               <h3>Разделы</h3>
               <ul>
                 <li>
-                  <Link to="/">Главная</Link>
+                  <Link to="/">Обзор</Link>
                 </li>
                 <li>
                   <Link to="/explorer">Проводник</Link>

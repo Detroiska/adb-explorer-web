@@ -1,400 +1,360 @@
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
-import Reveal from '../components/Reveal.jsx';
+import { useSettings } from '../context/SettingsContext.jsx';
+import { useLocalStorage } from '../hooks/useLocalStorage.js';
+import { STORAGE_KEYS, storageUsage } from '../lib/storage.js';
+import { createInitialDevices, createInitialFs, KIND_ICONS, KIND_LABELS } from '../data/demo.js';
+import { isValidFs, sortEntries } from '../lib/fs.js';
+import { formatSize, formatDate, formatDateShort, plural } from '../lib/format.js';
 
-const STATS = [
-  { value: '2', label: 'панели в одном окне' },
-  { value: '7', label: 'типов файлов с иконками' },
-  { value: '0', label: 'зависимостей сервера' },
-  { value: '100%', label: 'данных остаются локально' },
-];
-
-const FEATURES = [
+const QUICK_ACTIONS = [
   {
+    to: '/explorer',
     icon: 'layers',
-    title: 'Два проводника в одном окне',
-    text: 'Компьютер и телефон рядом: папки, размеры, даты изменения и сортировка по любому столбцу.',
+    title: 'Проводник',
+    text: 'Копирование файлов, папки, предпросмотр и передачи',
   },
   {
-    icon: 'move',
-    title: 'Drag & drop и пакетный выбор',
-    text: 'Перетаскивайте файлы между панелями или отмечайте несколько элементов чекбоксами и копируйте одной кнопкой.',
+    to: '/devices',
+    icon: 'smartphone',
+    title: 'Устройства',
+    text: 'Список устройств и форма добавления',
   },
   {
-    icon: 'eye',
-    title: 'Предпросмотр без скачивания',
-    text: 'Изображения и текст открываются в модальном окне прямо в интерфейсе — с типом, размером и датой файла.',
+    to: '/docs',
+    icon: 'book',
+    title: 'Документация',
+    text: 'Запуск, подключение ADB и описание API',
   },
   {
-    icon: 'folderPlus',
-    title: 'Папки и загрузка файлов',
-    text: 'Создавайте папки с проверкой имени и загружайте файлы в текущий каталог выбранной панели.',
+    to: '/support',
+    icon: 'message',
+    title: 'Поддержка',
+    text: 'Обращение с вложением и история обращений',
   },
   {
-    icon: 'zap',
-    title: 'Прозрачный прогресс',
-    text: 'Каждая передача показывает маршрут, объём и прогресс-бар, а также может быть отменена на лету.',
-  },
-  {
-    icon: 'shield',
-    title: 'Локально и безопасно',
-    text: 'Демо-режим хранит всё в localStorage, реальный сервер слушает только loopback-адрес 127.0.0.1.',
+    to: '/settings',
+    icon: 'settings',
+    title: 'Настройки',
+    text: 'Тема, адрес сервера, скрытые файлы и данные',
   },
 ];
 
-const OLD_WAY = [
-  'Отправлять файлы себе в мессенджер и скачивать на компьютер',
-  'Искать «тот самый» кабель и разбираться с MTP',
-  'Устанавливать тяжёлый клиент с драйверами',
-  'Переименовывать и переносить файлы по одному',
-];
+const TOPIC_LABELS = {
+  bug: 'Ошибка или сбой',
+  install: 'Вопрос по установке',
+  idea: 'Предложение по улучшению',
+  docs: 'Неточность в документации',
+  other: 'Другое',
+};
 
-const NEW_WAY = [
-  'Компьютер и телефон в двух панелях рядом',
-  'Перетаскивание файлов и пакетный выбор',
-  'Предпросмотр изображений и текста в один клик',
-  'Полностью локальная работа в браузере',
-];
-
-const STEPS = [
-  {
-    num: '01',
-    icon: 'usb',
-    title: 'Подключите телефон',
-    text: 'Включите отладку по USB в настройках для разработчиков и соедините устройство кабелем с компьютером.',
-  },
-  {
-    num: '02',
-    icon: 'terminal',
-    title: 'Запустите сервер или демо',
-    text: 'Для реального ADB выполните node server.js. Для знакомства с интерфейсом достаточно демо-режима в браузере.',
-  },
-  {
-    num: '03',
-    icon: 'layers',
-    title: 'Управляйте файлами',
-    text: 'Копируйте файлы между панелями, создавайте папки, загружайте документы и открывайте предпросмотр.',
-  },
-];
+const CONNECTION_LABELS = { usb: 'USB', wifi: 'Wi-Fi' };
 
 export default function HomePage() {
+  const { settings } = useSettings();
+  const [rawDevices] = useLocalStorage(STORAGE_KEYS.devices, createInitialDevices, Array.isArray);
+  const [fs] = useLocalStorage(STORAGE_KEYS.fs, createInitialFs, isValidFs);
+  const [rawFeedback] = useLocalStorage(STORAGE_KEYS.feedback, [], Array.isArray);
+
+  const devices = Array.isArray(rawDevices) ? rawDevices.filter((item) => item && typeof item === 'object') : [];
+  const feedback = Array.isArray(rawFeedback) ? rawFeedback.filter((item) => item && typeof item === 'object') : [];
+  const demoCount = devices.filter((item) => item.demo).length;
+  const customCount = devices.length - demoCount;
+
+  const localChildren = Array.isArray(fs?.local?.root?.children) ? fs.local.root.children : [];
+  const visibleLocal = localChildren.filter((entry) => settings.showHidden || !String(entry.name).startsWith('.'));
+  const hiddenCount = localChildren.length - visibleLocal.length;
+  const localPreview = sortEntries(visibleLocal, 'name', 1).slice(0, 6);
+
+  const phoneDevice = devices[0] || null;
+  const phoneChildren = phoneDevice && fs?.phones?.[phoneDevice.id]?.root?.children
+    ? fs.phones[phoneDevice.id].root.children
+    : [];
+  const usage = storageUsage();
+  const latestTicket = feedback[0] || null;
+
   return (
-    <div className="home-page">
-      <section className="home-hero">
-        <div className="container home-hero__grid">
-          <div className="home-hero__content">
-            <span className="eyebrow eyebrow--pill">
+    <div className="page overview-page">
+      <div className="container">
+        <header className="page-head">
+          <div className="page-head__main">
+            <span className="eyebrow">Рабочий стол</span>
+            <h1>Обзор</h1>
+            <p className="page-head__lead">
+              Состояние демо-режима и быстрый переход к разделам приложения. Файлы, устройства, обращения и
+              настройки хранятся в localStorage вашего браузера.
+            </p>
+          </div>
+          <div className="page-head__aside">
+            <span className="badge badge--accent">
               <span className="status-dot status-dot--pulse" />
-              Локальный веб-инструмент для Android
+              Демо-режим
             </span>
-            <h1>
-              Файлы телефона — <span className="text-gradient">прямо в браузере</span>
-            </h1>
-            <p className="home-hero__lead">
-              ADB Explorer показывает содержимое Android-устройства и компьютера в одном окне: просматривайте,
-              перетаскивайте и копируйте файлы по USB — без облака и лишних программ.
-            </p>
-            <div className="home-hero__actions">
-              <Link to="/explorer" className="btn btn--primary btn--lg">
-                Открыть проводник
-                <Icon name="arrowRight" size={18} />
-              </Link>
-              <Link to="/docs" className="btn btn--ghost btn--lg">
-                <Icon name="book" size={18} />
-                Как подключить
-              </Link>
-            </div>
-            <ul className="hero-points">
-              <li>
-                <Icon name="check" size={16} />
-                Демо без телефона
-              </li>
-              <li>
-                <Icon name="check" size={16} />
-                Без облака и регистрации
-              </li>
-              <li>
-                <Icon name="check" size={16} />
-                Windows, macOS, Linux
-              </li>
-            </ul>
+            <Link to="/explorer" className="btn btn--primary">
+              <Icon name="layers" size={17} />
+              Открыть проводник
+            </Link>
           </div>
+        </header>
 
-          <div className="hero-visual" aria-hidden="true">
-            <div className="hero-glow hero-glow--a" />
-            <div className="hero-glow hero-glow--b" />
-
-            <div className="mock-window">
-              <div className="mock-window__bar">
-                <span className="mock-dots">
-                  <span />
-                  <span />
-                  <span />
-                </span>
-                <span className="mock-window__title">ADB Explorer — Проводник</span>
-                <span className="mock-device">
-                  <span className="status-dot status-dot--pulse" />
-                  Pixel 8 Pro
-                </span>
-              </div>
-
-              <div className="mock-window__body">
-                <div className="mock-pane">
-                  <div className="mock-pane__head">
-                    <Icon name="monitor" size={14} />
-                    Компьютер
-                  </div>
-                  <div className="mock-row mock-row--folder">
-                    <Icon name="folder" size={15} />
-                    <span>Фото</span>
-                    <em>4</em>
-                  </div>
-                  <div className="mock-row">
-                    <span className="file-icon file-icon--image">
-                      <Icon name="image" size={13} />
-                    </span>
-                    <span>горы_осень.jpg</span>
-                    <em>2,4 МБ</em>
-                  </div>
-                  <div className="mock-row mock-row--selected">
-                    <span className="file-icon file-icon--image">
-                      <Icon name="image" size={13} />
-                    </span>
-                    <span>ночной_город.jpg</span>
-                    <em>3,1 МБ</em>
-                  </div>
-                  <div className="mock-row">
-                    <span className="file-icon file-icon--text">
-                      <Icon name="text" size={13} />
-                    </span>
-                    <span>заметки.txt</span>
-                    <em>1 КБ</em>
-                  </div>
-                </div>
-
-                <div className="mock-arrows">
-                  <span>
-                    <Icon name="arrowRight" size={15} />
-                  </span>
-                </div>
-
-                <div className="mock-pane">
-                  <div className="mock-pane__head">
-                    <Icon name="smartphone" size={14} />
-                    Телефон
-                  </div>
-                  <div className="mock-row mock-row--folder">
-                    <Icon name="folder" size={15} />
-                    <span>DCIM</span>
-                    <em>12</em>
-                  </div>
-                  <div className="mock-row">
-                    <span className="file-icon file-icon--image">
-                      <Icon name="image" size={13} />
-                    </span>
-                    <span>IMG_20261214.jpg</span>
-                    <em>3,4 МБ</em>
-                  </div>
-                  <div className="mock-row">
-                    <span className="file-icon file-icon--video">
-                      <Icon name="video" size={13} />
-                    </span>
-                    <span>VID_20261220.mp4</span>
-                    <em>84 МБ</em>
-                  </div>
-                  <div className="mock-row mock-row--selected">
-                    <span className="file-icon file-icon--audio">
-                      <Icon name="audio" size={13} />
-                    </span>
-                    <span>lofi_beat.mp3</span>
-                    <em>5,2 МБ</em>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mock-transfer">
-                <div className="mock-transfer__top">
-                  <span className="mock-transfer__name">
-                    <Icon name="copy" size={13} />
-                    ночной_город.jpg
-                  </span>
-                  <span>72%</span>
-                </div>
-                <div className="mock-progress">
-                  <span className="mock-progress__fill" />
-                </div>
-              </div>
-            </div>
-
-            <div className="hero-chip hero-chip--a">
-              <span className="status-dot status-dot--pulse" />
-              ADB подключён
-            </div>
-            <div className="hero-chip hero-chip--b">
-              <Icon name="shield" size={14} />
-              Локально · без облака
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="home-stats" aria-label="Ключевые цифры">
-        <div className="container">
-          <div className="stats-grid">
-            {STATS.map((stat) => (
-              <div className="stat" key={stat.label}>
-                <strong>{stat.value}</strong>
-                <span>{stat.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <Reveal className="section-head">
-            <span className="eyebrow">Проблема и решение</span>
-            <h2>Перекинуть файл с телефона — всё ещё квест?</h2>
-            <p>
-              Кабель, драйверы, мессенджеры и облака — типичный путь, который занимает время и не всегда
-              заканчивается нужным файлом. ADB Explorer упрощает его до одного окна в браузере.
-            </p>
-          </Reveal>
-
-          <div className="compare-grid">
-            <Reveal className="compare-card compare-card--old">
-              <span className="compare-card__tag">
-                <Icon name="alert" size={16} />
-                Обычный путь
-              </span>
-              <ul>
-                {OLD_WAY.map((item) => (
-                  <li key={item}>
-                    <span className="compare-card__mark">
-                      <Icon name="close" size={13} />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-
-            <Reveal className="compare-card compare-card--new" delay={100}>
-              <span className="compare-card__tag">
-                <Icon name="sparkles" size={16} />
-                С ADB Explorer
-              </span>
-              <ul>
-                {NEW_WAY.map((item) => (
-                  <li key={item}>
-                    <span className="compare-card__mark">
-                      <Icon name="check" size={13} />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      <section className="section section--alt">
-        <div className="container">
-          <Reveal className="section-head">
-            <span className="eyebrow">Возможности</span>
-            <h2>Всё, что нужно для обмена файлами</h2>
-            <p>Шесть ключевых возможностей клиентской части — от двухпанельного проводника до безопасного предпросмотра.</p>
-          </Reveal>
-
-          <div className="features-grid">
-            {FEATURES.map((feature, index) => (
-              <Reveal as="article" className="feature-card" key={feature.title} delay={(index % 3) * 80}>
-                <span className="feature-card__icon">
-                  <Icon name={feature.icon} size={22} />
-                </span>
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <Reveal className="section-head">
-            <span className="eyebrow">Как это работает</span>
-            <h2>Три шага до порядка в файлах</h2>
-          </Reveal>
-
-          <div className="steps-grid">
-            {STEPS.map((step, index) => (
-              <Reveal className="step-card" key={step.num} delay={index * 90}>
-                <div className="step-card__top">
-                  <span className="step-card__num">{step.num}</span>
-                  <span className="step-card__icon">
-                    <Icon name={step.icon} size={22} />
-                  </span>
-                </div>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section section--demo">
-        <div className="container">
-          <Reveal className="demo-cta">
-            <div className="demo-cta__content">
-              <span className="eyebrow">Демо-режим</span>
-              <h2>Нет телефона под рукой? Проводник всё равно работает</h2>
-              <p>
-                Демо-проводник с папками, копированием, передачами и предпросмотром. Файлы и настройки хранятся
-                только в вашем браузере — можно смело экспериментировать.
+        <section className="overview-stats" aria-label="Состояние приложения">
+          <article className="overview-stat card">
+            <span className="overview-stat__icon">
+              <Icon name="smartphone" size={20} />
+            </span>
+            <div className="overview-stat__body">
+              <p className="overview-stat__label">Устройства</p>
+              <p className="overview-stat__value">{devices.length}</p>
+              <p className="overview-stat__hint">
+                демо: {demoCount} · вручную: {customCount}
               </p>
-              <div className="demo-cta__actions">
-                <Link to="/explorer" className="btn btn--primary btn--lg">
-                  Попробовать демо
-                  <Icon name="arrowRight" size={18} />
-                </Link>
-                <Link to="/devices" className="btn btn--ghost btn--lg">
-                  <Icon name="smartphone" size={18} />
-                  Добавить устройство
-                </Link>
-              </div>
             </div>
+            <Link to="/devices" className="overview-stat__link">
+              Управлять
+              <Icon name="arrowRight" size={14} />
+            </Link>
+          </article>
 
-            <div className="demo-cta__art" aria-hidden="true">
-              <div className="cta-phone">
-                <Icon name="smartphone" size={54} />
-                <span className="cta-phone__pulse" />
-              </div>
-              <div className="cta-chip cta-chip--1">
-                <span className="file-icon file-icon--image">
-                  <Icon name="image" size={13} />
-                </span>
-                IMG_2026.jpg
-              </div>
-              <div className="cta-chip cta-chip--2">
-                <span className="file-icon file-icon--text">
-                  <Icon name="text" size={13} />
-                </span>
-                заметки.txt
-              </div>
-              <div className="cta-chip cta-chip--3">
-                <span className="file-icon file-icon--audio">
-                  <Icon name="audio" size={13} />
-                </span>
-                lofi_beat.mp3
-              </div>
+          <article className="overview-stat card">
+            <span className="overview-stat__icon overview-stat__icon--green">
+              <Icon name="monitor" size={20} />
+            </span>
+            <div className="overview-stat__body">
+              <p className="overview-stat__label">Компьютер</p>
+              <p className="overview-stat__value">{visibleLocal.length}</p>
+              <p className="overview-stat__hint">
+                {plural(visibleLocal.length, ['элемент', 'элемента', 'элементов'])} в корне демо-папки
+              </p>
             </div>
-          </Reveal>
+            <Link to="/explorer" className="overview-stat__link">
+              Открыть
+              <Icon name="arrowRight" size={14} />
+            </Link>
+          </article>
+
+          <article className="overview-stat card">
+            <span className="overview-stat__icon overview-stat__icon--violet">
+              <Icon name="hardDrive" size={20} />
+            </span>
+            <div className="overview-stat__body">
+              <p className="overview-stat__label">Телефон</p>
+              <p className="overview-stat__value">{phoneDevice ? phoneChildren.length : '—'}</p>
+              <p className="overview-stat__hint">
+                {phoneDevice
+                  ? `${phoneDevice.model} · Android ${phoneDevice.android}`
+                  : 'Устройство не выбрано'}
+              </p>
+            </div>
+            <Link to={phoneDevice ? '/explorer' : '/devices'} className="overview-stat__link">
+              {phoneDevice ? 'Открыть' : 'Добавить'}
+              <Icon name="arrowRight" size={14} />
+            </Link>
+          </article>
+
+          <article className="overview-stat card">
+            <span className="overview-stat__icon overview-stat__icon--amber">
+              <Icon name="database" size={20} />
+            </span>
+            <div className="overview-stat__body">
+              <p className="overview-stat__label">Данные в браузере</p>
+              <p className="overview-stat__value">{formatSize(usage)}</p>
+              <p className="overview-stat__hint">
+                {feedback.length
+                  ? `${feedback.length} ${plural(feedback.length, ['обращение', 'обращения', 'обращений'])} в истории`
+                  : 'обращений пока нет'}
+              </p>
+            </div>
+            <Link to="/settings" className="overview-stat__link">
+              Настроить
+              <Icon name="arrowRight" size={14} />
+            </Link>
+          </article>
+        </section>
+
+        <div className="overview-layout">
+          <div className="overview-main">
+            <section className="card overview-section" aria-labelledby="overview-actions-title">
+              <div className="section-inline-head">
+                <div>
+                  <h2 id="overview-actions-title">Быстрые действия</h2>
+                  <p className="section-inline-head__sub">Основные разделы приложения</p>
+                </div>
+              </div>
+              <div className="quick-actions">
+                {QUICK_ACTIONS.map((action, index) => (
+                  <Link
+                    key={action.to}
+                    to={action.to}
+                    className="quick-action"
+                    style={{ animationDelay: `${index * 45}ms` }}
+                  >
+                    <span className="quick-action__icon">
+                      <Icon name={action.icon} size={20} />
+                    </span>
+                    <span className="quick-action__body">
+                      <strong>{action.title}</strong>
+                      <span>{action.text}</span>
+                    </span>
+                    <Icon name="chevronRight" size={17} className="quick-action__arrow" />
+                  </Link>
+                ))}
+              </div>
+            </section>
+
+            <section className="card overview-section" aria-labelledby="overview-files-title">
+              <div className="section-inline-head">
+                <div>
+                  <h2 id="overview-files-title">Содержимое панели «Компьютер»</h2>
+                  <p className="section-inline-head__sub">
+                    {visibleLocal.length
+                      ? `${visibleLocal.length} ${plural(visibleLocal.length, ['элемент', 'элемента', 'элементов'])} в корне · показано до 6`
+                      : 'Корневая папка пуста'}
+                  </p>
+                </div>
+                <Link to="/explorer" className="btn btn--sm btn--secondary">
+                  Открыть проводник
+                  <Icon name="arrowRight" size={14} />
+                </Link>
+              </div>
+
+              {localPreview.length === 0 ? (
+                <div className="overview-empty">
+                  <Icon name="folderOpen" size={24} />
+                  <p>В корневой папке нет файлов. Откройте проводник, чтобы загрузить файл или создать папку.</p>
+                </div>
+              ) : (
+                <ul className="overview-files">
+                  {localPreview.map((entry) => {
+                    const isFolder = entry.type === 'folder';
+                    return (
+                      <li className="overview-file" key={entry.name}>
+                        <span className={`file-icon file-icon--${isFolder ? 'folder' : entry.kind}`}>
+                          <Icon name={isFolder ? 'folder' : KIND_ICONS[entry.kind] || 'file'} size={16} />
+                        </span>
+                        <span className="overview-file__info">
+                          <strong className="overview-file__name">{entry.name}</strong>
+                          <span className="overview-file__meta">
+                            {isFolder
+                              ? `Папка · ${(entry.children || []).length} ${plural((entry.children || []).length, ['элемент', 'элемента', 'элементов'])}`
+                              : KIND_LABELS[entry.kind] || 'Файл'}
+                          </span>
+                        </span>
+                        <span className="overview-file__size">{isFolder ? '—' : formatSize(entry.size)}</span>
+                        <span className="overview-file__date">{formatDate(entry.mtime)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {hiddenCount > 0 && (
+                <p className="overview-files__note">
+                  Скрыто элементов: {hiddenCount}. Включите показ скрытых файлов в{' '}
+                  <Link to="/settings">настройках</Link>.
+                </p>
+              )}
+            </section>
+          </div>
+
+          <aside className="overview-aside">
+            <section className="card overview-section" aria-labelledby="overview-devices-title">
+              <div className="section-inline-head">
+                <div>
+                  <h2 id="overview-devices-title">Устройства</h2>
+                  <p className="section-inline-head__sub">
+                    {devices.length ? `В списке: ${devices.length}` : 'Список пуст'}
+                  </p>
+                </div>
+                <Link to="/devices" className="overview-section__link">
+                  Все
+                  <Icon name="chevronRight" size={14} />
+                </Link>
+              </div>
+              {devices.length === 0 ? (
+                <div className="overview-empty overview-empty--compact">
+                  <Icon name="smartphone" size={22} />
+                  <p>Устройств нет. Добавьте устройство в соответствующем разделе.</p>
+                </div>
+              ) : (
+                <ul className="overview-devices">
+                  {devices.slice(0, 4).map((device) => (
+                    <li className="overview-device" key={device.id}>
+                      <span className="overview-device__icon">
+                        <Icon name="smartphone" size={17} />
+                      </span>
+                      <span className="overview-device__info">
+                        <strong>{device.model}</strong>
+                        <span>
+                          {device.serial} · Android {device.android} · {CONNECTION_LABELS[device.connection] || '—'}
+                        </span>
+                      </span>
+                      <span className={device.demo ? 'badge badge--accent' : 'badge badge--neutral'}>
+                        {device.demo ? 'Демо' : 'Вручную'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="card overview-section" aria-labelledby="overview-modes-title">
+              <h2 id="overview-modes-title">Режимы работы</h2>
+              <ul className="overview-facts">
+                <li>
+                  <span className="status-dot status-dot--ok" />
+                  <div>
+                    <strong>Демо-режим</strong>
+                    <p>Клиентская часть SPA: данные в localStorage, копирование и загрузка имитируются.</p>
+                  </div>
+                </li>
+                <li>
+                  <span className="status-dot" />
+                  <div>
+                    <strong>Локальный сервер ADB</strong>
+                    <p>
+                      Запуск: <code>node server.js</code>, адрес <code>{settings.serverUrl}</code>. Подробнее — в{' '}
+                      <Link to="/docs">документации</Link>.
+                    </p>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <section className="card overview-section" aria-labelledby="overview-feedback-title">
+              <div className="section-inline-head">
+                <div>
+                  <h2 id="overview-feedback-title">Обращения</h2>
+                  <p className="section-inline-head__sub">
+                    {feedback.length
+                      ? `В истории: ${feedback.length} из 5`
+                      : 'История пуста'}
+                  </p>
+                </div>
+                <Link to="/support" className="overview-section__link">
+                  {latestTicket ? 'Все' : 'Написать'}
+                  <Icon name="chevronRight" size={14} />
+                </Link>
+              </div>
+              {latestTicket ? (
+                <div className="overview-ticket">
+                  <div className="overview-ticket__head">
+                    <span className="overview-ticket__id">{latestTicket.id}</span>
+                    <span className="overview-ticket__date">{formatDateShort(latestTicket.createdAt)}</span>
+                  </div>
+                  <strong className="overview-ticket__topic">
+                    {TOPIC_LABELS[latestTicket.topic] || latestTicket.topic}
+                  </strong>
+                  <p className="overview-ticket__text">{latestTicket.message}</p>
+                </div>
+              ) : (
+                <div className="overview-empty overview-empty--compact">
+                  <Icon name="message" size={22} />
+                  <p>Обращений пока нет. Форма поддержки проверит данные и покажет результат отправки.</p>
+                </div>
+              )}
+            </section>
+          </aside>
         </div>
-      </section>
+      </div>
     </div>
   );
 }
